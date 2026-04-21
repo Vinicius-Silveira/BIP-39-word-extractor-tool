@@ -1,22 +1,23 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BIP-39 Seed Phrase Tool</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500&amp;display=swap');
-        
+
         :root {
             --primary: #00d4ff;
         }
-        
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-        
+
         body {
             font-family: 'Inter', system_ui, sans-serif;
             background: linear-gradient(135deg, #0a0a0a, #1a1a2e);
@@ -25,24 +26,24 @@
             padding: 40px 20px;
             line-height: 1.6;
         }
-        
+
         .container {
             max-width: 900px;
             margin: 0 auto;
-            background: rgba(255,255,255,0.05);
+            background: rgba(255, 255, 255, 0.05);
             backdrop-filter: blur(20px);
             border-radius: 24px;
-            border: 1px solid rgba(255,255,255,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
             overflow: hidden;
             box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
         }
-        
+
         header {
             padding: 40px 40px 30px;
             text-align: center;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
-        
+
         h1 {
             font-family: 'Space Grotesk', sans-serif;
             font-size: 2.8rem;
@@ -51,22 +52,22 @@
             -webkit-text-fill-color: transparent;
             margin-bottom: 8px;
         }
-        
+
         .subtitle {
             font-size: 1.1rem;
             opacity: 0.8;
             max-width: 600px;
             margin: 0 auto;
         }
-        
+
         .main {
             padding: 40px;
         }
-        
+
         .section {
             margin-bottom: 50px;
         }
-        
+
         .section-title {
             font-size: 1.4rem;
             font-weight: 600;
@@ -75,7 +76,7 @@
             align-items: center;
             gap: 12px;
         }
-        
+
         .section-title::before {
             content: '';
             width: 32px;
@@ -83,12 +84,12 @@
             background: var(--primary);
             border-radius: 9999px;
         }
-        
+
         textarea {
             width: 100%;
             min-height: 140px;
             background: rgba(0, 0, 0, 0.3);
-            border: 2px solid rgba(255,255,255,0.1);
+            border: 2px solid rgba(255, 255, 255, 0.1);
             border-radius: 16px;
             padding: 20px;
             font-size: 1.1rem;
@@ -97,12 +98,12 @@
             font-family: monospace;
             line-height: 1.7;
         }
-        
+
         textarea:focus {
             outline: none;
             border-color: var(--primary);
         }
-        
+
         button {
             background: linear-gradient(to right, #00d4ff, #00ff88);
             color: #000;
@@ -115,33 +116,33 @@
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             box-shadow: 0 10px 15px -3px rgb(0 212 255 / 0.3);
         }
-        
+
         button:hover {
             transform: translateY(-3px);
             box-shadow: 0 20px 25px -5px rgb(0 212 255 / 0.4);
         }
-        
+
         button:active {
             transform: scale(0.98);
         }
-        
+
         .result {
             margin-top: 24px;
             padding: 24px;
             background: rgba(0, 0, 0, 0.3);
             border-radius: 16px;
-            border: 1px solid rgba(255,255,255,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
-        
+
         .words-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
             gap: 12px;
             margin-top: 16px;
         }
-        
+
         .word-item {
-            background: rgba(255,255,255,0.1);
+            background: rgba(255, 255, 255, 0.1);
             padding: 14px 18px;
             border-radius: 12px;
             font-family: monospace;
@@ -150,17 +151,17 @@
             transition: all 0.2s;
             border: 2px solid transparent;
         }
-        
+
         .word-item.valid {
             border-color: #00ff88;
             background: rgba(0, 255, 136, 0.1);
         }
-        
+
         .word-item.invalid {
             border-color: #ff3366;
             background: rgba(255, 51, 102, 0.1);
         }
-        
+
         .mnemonic-output {
             font-family: monospace;
             font-size: 1.35rem;
@@ -172,12 +173,12 @@
             margin-top: 16px;
             position: relative;
         }
-        
+
         .copy-btn {
             position: absolute;
             top: 16px;
             right: 16px;
-            background: rgba(255,255,255,0.15);
+            background: rgba(255, 255, 255, 0.15);
             color: white;
             border: none;
             padding: 8px 16px;
@@ -185,7 +186,7 @@
             font-size: 0.9rem;
             cursor: pointer;
         }
-        
+
         .status {
             display: inline-flex;
             align-items: center;
@@ -195,25 +196,25 @@
             font-weight: 600;
             font-size: 0.95rem;
         }
-        
+
         .status.valid {
             background: rgba(0, 255, 136, 0.2);
             color: #00ff88;
         }
-        
+
         .status.invalid {
             background: rgba(255, 51, 102, 0.2);
             color: #ff3366;
         }
-        
+
         .footer {
             text-align: center;
             padding: 30px;
             opacity: 0.6;
             font-size: 0.9rem;
-            border-top: 1px solid rgba(255,255,255,0.1);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
         }
-        
+
         .info {
             background: rgba(0, 212, 255, 0.1);
             border: 1px solid rgba(0, 212, 255, 0.3);
@@ -224,53 +225,62 @@
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <header>
             <h1>BIP-39 Tool</h1>
-            <p class="subtitle">Extract all BIP-39 words from any plain text. • Validate against official BIP-39 English wordlist • Generate cryptographically valid 12-word mnemonics</p>
+            <p class="subtitle">Extract all BIP-39 words from any plain text. • Validate against official BIP-39 English
+                wordlist • Generate cryptographically valid 12-word mnemonics</p>
         </header>
-        
+
         <div class="main">
-            
+
             <!-- SECTION 1: Extract & Validate -->
             <div class="section">
                 <div class="section-title">1. Extract Words from any text</div>
-                <p style="opacity: 0.8; margin-bottom: 16px;">Paste your text below. The script will extract every word and check it against the official BIP-39 English wordlist (2048 words).</p>
-                
+                <p style="opacity: 0.8; margin-bottom: 16px;">Paste your text below. The script will extract every word
+                    and check it against the official BIP-39 English wordlist (2048 words).</p>
+
                 <textarea id="inputPhrase" placeholder="Paste your text here"></textarea>
-                
+
                 <div style="margin-top: 20px;">
                     <button onclick="extractAndValidate()">Extract All Words &amp; Validate</button>
                 </div>
-                
+
                 <div id="extractResult" class="result" style="display: none;">
                     <!-- Populated by JS -->
                 </div>
             </div>
-            
+
             <!-- SECTION 2: Generate Valid Mnemonics -->
             <div class="section">
                 <div class="section-title">2. Generate Valid 12-Word Mnemonics</div>
                 <div class="info">
                     <strong>Two modes available (both checksum guaranteed):</strong><br>
-                    • <strong>Full BIP-39</strong> → Uses the complete official 2048-word list (true BIP-39 compliant with valid checksum)<br>
-                    • <strong>From extracted words only</strong> → Uses <strong>only</strong> the valid BIP-39 words extracted above and guarantees a perfect BIP-39 checksum (tries random combinations until checksum passes)
+                    • <strong>Full BIP-39</strong> → Uses the complete official 2048-word list (true BIP-39 compliant
+                    with valid checksum)<br>
+                    • <strong>From extracted words only</strong> → Uses <strong>only</strong> the valid BIP-39 words
+                    extracted above and guarantees a perfect BIP-39 checksum (tries random combinations until checksum
+                    passes)
                 </div>
-                
+
                 <div style="display: flex; gap: 16px; flex-wrap: wrap;">
                     <button onclick="generateFullBIP39()">Generate Full BIP-39 Valid Mnemonic</button>
-                    <button onclick="generateFromExtracted()" id="generateFromExtractedBtn" style="background: linear-gradient(to right, #ffaa00, #ff8800); display: none;">Generate Valid BIP-39 from Extracted Words Only</button>
+                    <button onclick="generateFromExtracted()" id="generateFromExtractedBtn"
+                        style="background: linear-gradient(to right, #ffaa00, #ff8800); display: none;">Generate Valid
+                        BIP-39 from Extracted Words Only</button>
                 </div>
-                
+
                 <div id="generateResult" class="result" style="display: none;">
                     <!-- Populated by JS -->
                 </div>
             </div>
         </div>
-        
+
         <div class="footer">
-            Self-contained JavaScript • No server • Uses official BIP-39 English wordlist from bitcoin/bips • Powered by Web Crypto API<br>
+            Self-contained JavaScript • No server • Uses official BIP-39 English wordlist from bitcoin/bips • Powered by
+            Web Crypto API<br>
             Both generation modes are 100% BIP-39 checksum guaranteed. For educational and testing purposes only.
         </div>
     </div>
@@ -279,11 +289,11 @@
         // =============================================
         // BIP-39 TOOL - Complete JavaScript Implementation
         // =============================================
-        
+
         let WORDLIST = [];
         let WORD_TO_INDEX = new Map();
         let extractedValidWords = []; // Valid BIP-39 words from the last extraction
-        
+
         /**
          * Load the official BIP-39 English wordlist (2048 words)
          */
@@ -293,13 +303,13 @@
                 if (!response.ok) throw new Error('Failed to load wordlist');
                 const text = await response.text();
                 WORDLIST = text.trim().split('\n').map(word => word.trim().toLowerCase());
-                
+
                 // Build fast lookup map: word → index (0-2047)
                 WORD_TO_INDEX = new Map();
                 WORDLIST.forEach((word, index) => {
                     WORD_TO_INDEX.set(word, index);
                 });
-                
+
                 console.log('%c✅ BIP-39 wordlist loaded successfully (' + WORDLIST.length + ' words)', 'color:#00ff88; font-weight:bold');
                 return true;
             } catch (err) {
@@ -308,14 +318,14 @@
                 return false;
             }
         }
-        
+
         /**
          * Convert byte array to binary string
          */
         function bytesToBinary(bytes) {
             return bytes.reduce((binary, byte) => binary + byte.toString(2).padStart(8, '0'), '');
         }
-        
+
         /**
          * Pure function: Check if a 12-word phrase is a VALID BIP-39 mnemonic (checksum guaranteed)
          * Does NOT modify any global state.
@@ -324,42 +334,42 @@
             if (WORDLIST.length === 0) {
                 await loadWordlist();
             }
-            
+
             const inputWords = phrase.trim().toLowerCase()
                 .split(/\s+/)
                 .filter(word => word.length > 0);
-            
+
             if (inputWords.length !== 12) return false;
-            
+
             // All words must be in official list
             if (!inputWords.every(word => WORD_TO_INDEX.has(word))) {
                 return false;
             }
-            
+
             // Build 132-bit string
             let bitString = '';
             for (const word of inputWords) {
                 const index = WORD_TO_INDEX.get(word);
                 bitString += index.toString(2).padStart(11, '0');
             }
-            
+
             const entropyBits = bitString.slice(0, 128);
             const providedChecksum = bitString.slice(128);
-            
+
             // Convert entropy bits back to bytes
             const entropyBytes = new Uint8Array(16);
             for (let i = 0; i < 16; i++) {
                 entropyBytes[i] = parseInt(entropyBits.slice(i * 8, i * 8 + 8), 2);
             }
-            
+
             // Compute SHA-256 checksum
             const hashBuffer = await crypto.subtle.digest('SHA-256', entropyBytes);
             const hashArray = new Uint8Array(hashBuffer);
             const computedChecksum = (hashArray[0] >>> 4).toString(2).padStart(4, '0');
-            
+
             return computedChecksum === providedChecksum;
         }
-        
+
         /**
          * Generate a cryptographically secure random 12-word BIP-39 mnemonic (FULL standard - checksum guaranteed)
          */
@@ -367,20 +377,20 @@
             if (WORDLIST.length === 0) {
                 await loadWordlist();
             }
-            
+
             // 128 bits of entropy (12 words = 128 entropy + 4 checksum)
             const entropy = new Uint8Array(16);
             crypto.getRandomValues(entropy);
-            
+
             // SHA-256 hash → first 4 bits become checksum
             const hashBuffer = await crypto.subtle.digest('SHA-256', entropy);
             const hashArray = new Uint8Array(hashBuffer);
             const checksumBits = (hashArray[0] >>> 4).toString(2).padStart(4, '0');
-            
+
             // Full bit string: 128 entropy bits + 4 checksum bits
             const entropyBits = bytesToBinary(entropy);
             const fullBits = entropyBits + checksumBits;
-            
+
             // Split into 12 chunks of 11 bits each → indices
             const mnemonic = [];
             for (let i = 0; i < 12; i++) {
@@ -388,10 +398,10 @@
                 const index = parseInt(chunk, 2);
                 mnemonic.push(WORDLIST[index]);
             }
-            
+
             return mnemonic.join(' ');
         }
-        
+
         /**
          * Validate a 12-word phrase and extract valid BIP-39 words
          */
@@ -399,87 +409,88 @@
             if (WORDLIST.length === 0) {
                 await loadWordlist();
             }
-            
+
             const inputWords = phrase.trim().toLowerCase()
                 .split(/\s+/)
                 .filter(word => word.length > 0);
-            
+
             // Extract ALL words that exist in the input
             const allExtracted = [...inputWords];
-            
+
             // Filter only valid BIP-39 words
             const validWords = inputWords.filter(word => WORD_TO_INDEX.has(word));
             extractedValidWords = validWords; // Save globally for "generate from extracted" feature
-            
+
             // Validation
             const isExactly12 = inputWords.length === 12;
             const hasOnlyValidWords = inputWords.length === validWords.length;
-            
+
             let checksumValid = false;
             let validationMessage = '';
-            
+
             if (isExactly12 && hasOnlyValidWords) {
                 checksumValid = await isValidBIP39Mnemonic(phrase);
             }
-            
+
             return {
                 allExtracted,
                 validWords,
                 isValidBIP39: isExactly12 && hasOnlyValidWords && checksumValid,
-                message: isExactly12 && hasOnlyValidWords 
+                message: isExactly12 && hasOnlyValidWords
                     ? (checksumValid ? '✅ Perfectly valid BIP-39 mnemonic!' : '❌ Valid words but invalid checksum')
                     : (hasOnlyValidWords ? '⚠️ Not exactly 12 words' : '⚠️ Contains non-BIP-39 words'),
                 wordCount: inputWords.length
             };
         }
-        
+
         /**
          * Generate a checksum-guaranteed BIP-39 valid 12-word mnemonic using ONLY the extracted valid words
          * (tries random combinations from your word pool until the BIP-39 checksum passes)
          */
         async function generateValidFromExtractedPool() {
-            if (extractedValidWords.length === 0) {
-                alert('First extract valid BIP-39 words from a seed phrase above!');
+            // Creates a unique pool of words to maximize chances of finding a valid combination without repeats
+            const uniquePool = [...new Set(extractedValidWords)];
+
+            if (uniquePool.length < 12) {
+                alert('You need at least 12 unique words extracted to generate a phrase without repetitions. Currently you have: ' + uniquePool.length);
                 return null;
             }
-            
-            const maxTries = 5000; // Safety limit (will succeed in ~16 tries on average)
-            
+
+            const maxTries = 10000; // limit to prevent infinite loops in edge cases, but usually finds a valid combination in far fewer tries
+
             for (let attempt = 0; attempt < maxTries; attempt++) {
-                // Build candidate using only words from the extracted pool (with replacement allowed)
-                const candidate = [];
-                for (let i = 0; i < 12; i++) {
-                    const randomIndex = Math.floor(Math.random() * extractedValidWords.length);
-                    candidate.push(extractedValidWords[randomIndex]);
-                }
-                
+                // Shuffle the unique pool and take the first 12 words (guarantees uniqueness)
+                const candidate = uniquePool
+                    .sort(() => 0.5 - Math.random())
+                    .slice(0, 12);
+
                 const candidatePhrase = candidate.join(' ');
-                
+
                 // Check if this combination is a valid BIP-39 mnemonic (checksum guaranteed)
                 if (await isValidBIP39Mnemonic(candidatePhrase)) {
                     return candidatePhrase;
                 }
             }
-            
-            alert('Could not find a valid BIP-39 checksum combination after many attempts. Your extracted word list may be too small or restrictive.');
+
+            alert('Could not find a valid checksum combination without repeated words after several attempts. Try extracting more words.');
             return null;
         }
-        
+
         // ===================== UI HANDLERS =====================
-        
+
         async function extractAndValidate() {
             const phrase = document.getElementById('inputPhrase').value;
             if (!phrase.trim()) {
                 alert('Please enter a seed phrase');
                 return;
             }
-            
+
             const resultDiv = document.getElementById('extractResult');
             resultDiv.style.display = 'block';
             resultDiv.innerHTML = '<p style="text-align:center; padding:20px;">Validating against BIP-39 standard...</p>';
-            
+
             const data = await validateAndExtract(phrase);
-            
+
             let html = `
                 <div style="margin-bottom: 16px;">
                     <span class="status ${data.isValidBIP39 ? 'valid' : 'invalid'}">
@@ -491,11 +502,11 @@
                 <h4 style="margin-bottom: 12px; opacity: 0.8;">✅ Valid BIP-39 Words (${data.validWords.length}):</h4>
                 <div class="words-grid">
             `;
-            
+
             data.validWords.forEach((word, i) => {
-                html += `<div class="word-item valid">${i+1}. ${word}</div>`;
+                html += `<div class="word-item valid">${i + 1}. ${word}</div>`;
             });
-            
+
             if (data.validWords.length !== data.allExtracted.length) {
                 html += `</div><h4 style="margin: 24px 0 12px; opacity: 0.8;">❌ Non-BIP-39 words found:</h4><div class="words-grid">`;
                 const invalidOnes = data.allExtracted.filter(w => !data.validWords.includes(w));
@@ -503,25 +514,25 @@
                     html += `<div class="word-item invalid">${word}</div>`;
                 });
             }
-            
+
             html += `</div>`;
-            
+
             // Enable the "Generate from extracted" button if we have at least 1 valid word
             const extractedBtn = document.getElementById('generateFromExtractedBtn');
             if (data.validWords.length > 0) {
                 extractedBtn.style.display = 'inline-flex';
             }
-            
+
             resultDiv.innerHTML = html;
         }
-        
+
         async function generateFullBIP39() {
             const resultDiv = document.getElementById('generateResult');
             resultDiv.style.display = 'block';
             resultDiv.innerHTML = `<p style="text-align:center; padding:40px;">Generating cryptographically secure BIP-39 mnemonic...</p>`;
-            
+
             const mnemonic = await generateFullBIP39Mnemonic();
-            
+
             resultDiv.innerHTML = `
                 <div style="margin-bottom: 12px; font-weight: 600;">Full BIP-39 Valid Mnemonic (official 2048-word list):</div>
                 <div class="mnemonic-output">
@@ -531,15 +542,15 @@
                 <p style="font-size: 0.9rem; opacity: 0.6; margin-top: 12px;">This mnemonic has a valid 4-bit checksum and uses only official BIP-39 words.</p>
             `;
         }
-        
+
         async function generateFromExtracted() {
             const resultDiv = document.getElementById('generateResult');
             resultDiv.style.display = 'block';
             resultDiv.innerHTML = `<p style="text-align:center; padding:40px;">Searching for a valid BIP-39 checksum combination using only your extracted words...<br><small>(usually finds one in &lt; 1 second)</small></p>`;
-            
+
             const mnemonic = await generateValidFromExtractedPool();
             if (!mnemonic) return;
-            
+
             resultDiv.innerHTML = `
                 <div style="margin-bottom: 12px; font-weight: 600;">✅ Valid BIP-39 Mnemonic (checksum guaranteed) — using ONLY your extracted words:</div>
                 <div class="mnemonic-output">
@@ -552,7 +563,7 @@
                 </p>
             `;
         }
-        
+
         function copyToClipboard(text) {
             navigator.clipboard.writeText(text).then(() => {
                 const btns = document.querySelectorAll('.copy-btn');
@@ -563,9 +574,9 @@
                 });
             });
         }
-        
+
         // Initialize everything when page loads
-        window.onload = async function() {
+        window.onload = async function () {
             const success = await loadWordlist();
             if (success) {
                 console.log('%c🚀 BIP-39 Tool ready! Extract words or generate new mnemonics.', 'color:#00d4ff; font-size:1rem');
@@ -573,4 +584,5 @@
         };
     </script>
 </body>
+
 </html>
