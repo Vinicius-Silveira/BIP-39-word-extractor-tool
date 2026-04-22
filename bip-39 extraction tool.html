@@ -223,6 +223,14 @@
             margin-bottom: 30px;
             font-size: 1rem;
         }
+
+        .word-item.valid.selected {
+            background: var(--primary);
+            color: #000;
+            border-color: #fff;
+            font-weight: bold;
+            transform: scale(1.05);
+        }
     </style>
 </head>
 
@@ -292,7 +300,25 @@
 
         let WORDLIST = [];
         let WORD_TO_INDEX = new Map();
-        let extractedValidWords = []; // Valid BIP-39 words from the last extraction
+        let extractedValidWords = []; // This will act as the USER-SELECTED pool
+
+        /**
+         * Toggles a word's selection status when clicked
+         */
+        function toggleWordSelection(element, word) {
+            element.classList.toggle('selected');
+
+            if (element.classList.contains('selected')) {
+                extractedValidWords.push(word);
+            } else {
+                const index = extractedValidWords.indexOf(word);
+                if (index > -1) extractedValidWords.splice(index, 1);
+            }
+
+            // Update the generation button text to show count
+            const btn = document.getElementById('generateFromExtractedBtn');
+            btn.textContent = `Generate Valid BIP-39 from Selected (${extractedValidWords.length})`;
+        }
 
         /**
          * Load the official BIP-39 English wordlist (2048 words)
@@ -402,6 +428,29 @@
             return mnemonic.join(' ');
         }
 
+        // Update the generation function to use the selection pool
+        async function generateFromExtracted() {
+            if (extractedValidWords.length < 12) {
+                alert('Please click and select at least 12 words from the green boxes first!');
+                return;
+            }
+
+            const resultDiv = document.getElementById('generateResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `<p style="text-align:center; padding:40px;">Searching for a valid combination using ONLY selected words...</p>`;
+
+            const mnemonic = await generateValidFromExtractedPool();
+            if (!mnemonic) return;
+
+            resultDiv.innerHTML = `
+                <div style="margin-bottom: 12px; font-weight: 600;">✅ Valid BIP-39 Mnemonic — using ONLY your SELECTED words:</div>
+                <div class="mnemonic-output">
+            ${mnemonic}
+                <button class="copy-btn" onclick="copyToClipboard('${mnemonic}')">📋 Copy</button>
+                </div>
+            `;
+        }
+
         /**
          * Validate a 12-word phrase and extract valid BIP-39 words
          */
@@ -491,36 +540,47 @@
 
             const data = await validateAndExtract(phrase);
 
+            // Reset selection pool on new extraction
+            extractedValidWords = [];
+
+            // Calculate count of invalid words
+            const invalidCount = data.allExtracted.length - data.validWords.length;
+
             let html = `
                 <div style="margin-bottom: 16px;">
-                    <span class="status ${data.isValidBIP39 ? 'valid' : 'invalid'}">
-                        ${data.message}
-                    </span>
-                    <span style="margin-left: 16px; opacity: 0.7;">${data.wordCount} words extracted</span>
+                <div class="status ${data.isValidBIP39 ? 'valid' : 'invalid'}">
+                    ${data.message}
                 </div>
-                
-                <h4 style="margin-bottom: 12px; opacity: 0.8;">✅ Valid BIP-39 Words (${data.validWords.length}):</h4>
+                <div style="margin-top: 12px; font-size: 0.9rem; opacity: 0.8;">
+                    <span style="color: #00ff88;">● ${data.validWords.length} valid words found</span>
+                    ${invalidCount > 0 ? `<span style="margin-left: 15px; color: #ff3366;">● ${invalidCount} non-BIP-39 words ignored</span>` : ''}
+                </div>
+                <p style="font-size: 0.85rem; margin-top: 8px; color: var(--primary);">
+                    Click the green boxes below to select words for your custom mnemonic pool.
+                </p>
+                </div>
+        
+                <h4 style="margin-bottom: 12px; opacity: 0.8;">Available BIP-39 Words:</h4>
                 <div class="words-grid">
             `;
 
+            // Render only the valid, clickable boxes
             data.validWords.forEach((word, i) => {
-                html += `<div class="word-item valid">${i + 1}. ${word}</div>`;
+                html += `
+            <div class="word-item valid" 
+                 style="cursor:pointer" 
+                 onclick="toggleWordSelection(this, '${word}')">
+                 ${word}
+            </div>`;
             });
-
-            if (data.validWords.length !== data.allExtracted.length) {
-                html += `</div><h4 style="margin: 24px 0 12px; opacity: 0.8;">❌ Non-BIP-39 words found:</h4><div class="words-grid">`;
-                const invalidOnes = data.allExtracted.filter(w => !data.validWords.includes(w));
-                invalidOnes.forEach(word => {
-                    html += `<div class="word-item invalid">${word}</div>`;
-                });
-            }
 
             html += `</div>`;
 
-            // Enable the "Generate from extracted" button if we have at least 1 valid word
+            // UI logic for the generation button
             const extractedBtn = document.getElementById('generateFromExtractedBtn');
             if (data.validWords.length > 0) {
                 extractedBtn.style.display = 'inline-flex';
+                extractedBtn.textContent = 'Generate Valid BIP-39 from Selected (0)';
             }
 
             resultDiv.innerHTML = html;
